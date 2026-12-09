@@ -1,0 +1,59 @@
+name: Android CI
+
+# Build + test + lint the debug APK on every push/PR.
+# Kill-switch input (10 Dec): this job MUST be green — a failing APK build
+# means STOP the Seeker track and redirect all effort to the dashboard.
+# Local builds are not possible on the coordinator VM (no Java/Android SDK),
+# so CI is the only build path until the APK is sideloaded on a real phone.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: "17"
+          distribution: temurin
+          cache: gradle
+
+      - name: Grant execute permission for gradlew
+        run: chmod +x gradlew
+
+      - name: Secret scan (fail if any key-like value is committed)
+        run: |
+          if grep -rInE "x-cg-pro-api-key|COINGECKO_API_KEY\s*=.{3,}|cg-pro-api-key" \
+              --exclude-dir=.git --exclude-dir=build --exclude-dir=.gradle . ; then
+            echo "ERROR: possible API key material in repo" >&2
+            exit 1
+          fi
+          # .env.example must not contain a real key (it documents "no key needed")
+          if grep -qE "^COINGECKO_API_KEY=.+" .env.example; then
+            echo "ERROR: .env.example contains a key value" >&2
+            exit 1
+          fi
+
+      - name: Unit tests
+        run: ./gradlew testDebugUnitTest --stacktrace
+
+      - name: Lint
+        run: ./gradlew lintDebug --stacktrace
+
+      - name: Build debug APK
+        run: ./gradlew assembleDebug --stacktrace
+
+      - name: Upload debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: launchpad-survival-debug-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
