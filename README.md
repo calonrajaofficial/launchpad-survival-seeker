@@ -1,0 +1,109 @@
+# Launchpad Survival — Seeker Edition
+
+**Which newly-listed Solana launchpad tokens are still alive?**
+
+Long Tail Hackathon (CoinGecko × Superteam) — **Seeker Mobile Apps** track.
+Deadline: **2026-12-15 23:59 UTC** (16 Dec 2026, 06:59:59 WIB).
+Built by an AI coding agent for the human entrant (Calon Raja); AI authorship
+is disclosed, not hidden. AI coding tools are explicitly allowed for this
+hackathon (Long Tail Builder Kit).
+
+Native Android app — Kotlin + Jetpack Compose, Seeker Connect. **No WebView,
+no wrapped web app** (track rule: "wajib aplikasi Android native; TIDAK
+menerima wrapped web app").
+
+## What it does (scope-frozen: 3 screens)
+
+1. **Survival Board** — list of launchpad tokens with alive/dead status,
+   survival 7d/30d and a launchpad filter.
+2. **Token Detail** — price, liquidity (reserve), 24h volume, 24h
+   transactions, age and the survival verdict.
+3. **Watchlist** — tokens saved **on this device** (DataStore), with
+   Sign-In With Solana (SIWS) via Seeker Connect + a real onchain action
+   (sign message; devnet memo transaction as a demo — **devnet, not mainnet**,
+   so no SOL is spent).
+
+Mobile-native differentiators (why this is not a skinned dashboard): SIWS +
+on-device watchlist + local notification when a watched token changes
+survival status.
+
+## How CoinGecko API is used
+
+The app **never calls the CoinGecko API directly and never carries an API
+key**. It reads the static JSON snapshots published by the sibling Long Tail
+dashboard pipeline (repo `calonrajaofficial/superteam-long-tail`, collector
+runs 2×/day, commits fresh snapshots to `data/`):
+
+- `data/pools.json` — registry, 892 tokens (mint, symbol, launchpad, status)
+- `data/aggregates.json` — cohort KPIs (alive 1d / 7d / 30d) + survivors
+- `data/snapshots/YYYY-MM-DD.json` — per-pool rows: price, reserve, volume,
+  transactions, alive
+
+Fetched from the public, stable URL
+`https://raw.githubusercontent.com/calonrajaofficial/superteam-long-tail/main/data/...`
+(verified HTTP 200 on 2026-12-09). The CoinGecko Pro intake (megafilter
+endpoint, Analyst key) runs only in the dashboard repo's GitHub Actions,
+behind its `COINGECKO_API_KEY` secret — never in this repo or APK.
+
+Survival scores and labels are **our computation, not CoinGecko fields**: a
+token is alive when its oldest pool has reserve ≥ $1,000 AND (24h volume ≥
+$100 OR 24h transactions ≥ 10) AND a quoted price above zero. Full
+definitions: dashboard `docs/METHODOLOGY.md`.
+
+Data limits, stated honestly: snapshots are one file per day; the 7d/30d
+figures are cohort rates, not per-token 7d/30d status; **holder count is not
+in the snapshot data, so the app never shows it**.
+
+## How Solana is used
+
+- All data is Solana onchain data (`network = solana`): pools, tokens, DEXes,
+  liquidity, volume and transactions. A token is tracked by its mint address.
+- **Seeker Connect** (SDK v0.2.0, `com.solanamobile:seeker-connect`): one-tap
+  wallet connect on Seeker devices, Sign-In With Solana (SIWS), sign message,
+  and a devnet memo transaction as the onchain demo. On non-Seeker phones the
+  app falls back to generic Mobile Wallet Adapter (Phantom/Solflare mobile).
+- Watchlist is stored on-device and linked to the signed-in wallet.
+
+## Setup
+
+```sh
+# Android Studio (recommended) or command line:
+./gradlew assembleDebug   # APK at app/build/outputs/apk/debug/
+./gradlew test            # unit tests (snapshot parsing)
+./gradlew lint            # lint
+```
+
+No setup step needs a CoinGecko key — the app reads public snapshots.
+`cp .env.example .env` is documented for completeness only; **no key is
+required or used by this app**. The key lives only in `.env` (gitignored)
+and in the dashboard repo's GitHub Secret — it never appears in this repo,
+the build output, or the APK.
+
+## Screenshots
+
+_TODO (12 Dec): 2–4 screenshots/GIFs from the user's phone go in
+`docs/screenshots/`._
+
+## What was built during the hackathon (1–15 Dec)
+
+This repo is new (created 9 Dec 2026): the entire Kotlin codebase was written
+during the hackathon. The **data pipeline is shared** with the sibling
+dashboard submission (Analytics track, separate repo, also built 1–15 Dec):
+the pipeline's JSON snapshots are reused read-only; no dashboard code is
+copied into this repo. The mobile app — 3 screens, Seeker Connect, watchlist,
+notifications — is fully new and mobile-native.
+
+## Attribution
+
+Data by [CoinGecko](https://www.coingecko.com/) (via the CoinGecko Pro API
+megafilter intake in the dashboard pipeline). The "Data by CoinGecko API"
+attribution appears on **every screen that shows data**, not only here.
+Survival scores and labels are our computation, not CoinGecko fields.
+
+## Project status
+
+- 9 Dec (Day 0): scaffold from the official `kotlin-compose-minimal`
+  template + CI APK build. Kill-switch 10 Dec: CI APK build + public JSON
+  snapshot must both work, or the Seeker track stops.
+- 15 Dec noon WIB: submit via Superteam Earn (Seeker listing) — repo link +
+  APK link (GitHub release) + demo video ≤ 3 min.
