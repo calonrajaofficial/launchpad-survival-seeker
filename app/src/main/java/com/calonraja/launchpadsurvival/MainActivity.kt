@@ -27,7 +27,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
-import com.calonraja.launchpadsurvival.ui.LaunchpadSurvivalTheme
+import com.calonraja.launchpadsurvival.ui.theme.LaunchpadSurvivalTheme
 import com.calonraja.launchpadsurvival.ui.SurvivalBoardScreen
 import com.calonraja.launchpadsurvival.ui.TokenDetailScreen
 import com.calonraja.launchpadsurvival.ui.WalletDialogs
