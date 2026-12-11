@@ -18,6 +18,34 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    // Release signing (C-3, 2026-12-11). Reads from gradle.properties
+    // (~/.gradle/gradle.properties locally, or GitHub Secrets written to
+    // gradle.properties in CI). NEVER commit the keystore or its passwords:
+    // they live outside the repo, held only by the publisher (user).
+    // When the properties are absent, assembleRelease still builds
+    // (unsigned) — enough to prove R8/ProGuard works. The dApp Store needs
+    // a SIGNED release APK, produced only after the user creates the
+    // keystore (C-1/C-2). See docs/RELEASE-SIGNING.md.
+    val releaseStoreFile = findProperty("releaseStoreFile") as String?
+    val releaseStorePassword = findProperty("releaseStorePassword") as String?
+    val releaseKeyAlias = findProperty("releaseKeyAlias") as String?
+    val releaseKeyPassword = findProperty("releaseKeyPassword") as String?
+    val hasReleaseSigning = !releaseStoreFile.isNullOrBlank()
+        && !releaseStorePassword.isNullOrBlank()
+        && !releaseKeyAlias.isNullOrBlank()
+        && !releaseKeyPassword.isNullOrBlank()
+
+    signingConfigs {
+        create("release") {
+            if (hasReleaseSigning) {
+                storeFile = file(releaseStoreFile!!)
+                storePassword = releaseStorePassword
+                keyAlias = releaseKeyAlias
+                keyPassword = releaseKeyPassword
+            }
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = true
@@ -26,6 +54,9 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
+            if (hasReleaseSigning) {
+                signingConfig = signingConfigs.getByName("release")
+            }
         }
     }
     compileOptions {
