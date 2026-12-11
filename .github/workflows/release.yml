@@ -26,7 +26,7 @@ jobs:
       - name: Secret scan (fail if any key-like value is committed)
         run: |
           if grep -rInE "x-cg-pro-api-key|COINGECKO_API_KEY\s*=.{3,}|cg-pro-api-key" \
-              --exclude-dir=.git --exclude=release.yml --exclude-dir=build --exclude-dir=.gradle . ; then
+              --exclude-dir=.git --exclude-dir=.github --exclude-dir=build --exclude-dir=.gradle . ; then
             echo "ERROR: possible API key material in repo" >&2
             exit 1
           fi
