@@ -55,6 +55,28 @@ object SnapshotSource {
 
     fun fetchSnapshot(dateIso: String): List<SnapshotRow> =
         json.decodeFromString(fetchText(snapshotUrl(dateIso)))
+
+    /**
+     * Newest daily snapshot available: tries today (UTC), then walks back
+     * up to [maxDaysBack] days. The collector commits one file per day but
+     * can lag, so a fixed "today" URL would 404 most mornings.
+     * Returns the date that worked plus its rows.
+     */
+    fun fetchLatestSnapshot(maxDaysBack: Int = 30): Pair<String, List<SnapshotRow>> {
+        var lastError: Exception? = null
+        val today = java.time.LocalDate.now(java.time.ZoneOffset.UTC)
+        for (back in 0..maxDaysBack) {
+            val date = today.minusDays(back.toLong()).toString()
+            try {
+                return date to fetchSnapshot(date)
+            } catch (e: Exception) {
+                lastError = e
+            }
+        }
+        throw IllegalStateException(
+            "No daily snapshot found in the last $maxDaysBack days", lastError,
+        )
+    }
 }
 
 @Serializable
@@ -66,9 +88,12 @@ data class TokenRegistryEntry(
     val status: String = "", // "alive" | "dead"
     val cohortDate: String = "",
     val firstPoolCreatedAt: String = "",
-    @SerialName("gtScore") val gtScore: Double = 0.0,
-    val mintAuthority: String = "",
-    val freezeAuthority: String = "",
+    // Enrichment fields are explicit JSON null for most registry rows
+    // (882/892 on 2026-12-08) — they MUST be nullable or decoding the
+    // whole registry throws. Null means "not enriched yet", shown as —.
+    @SerialName("gtScore") val gtScore: Double? = null,
+    val mintAuthority: String? = null,
+    val freezeAuthority: String? = null,
 )
 
 @Serializable

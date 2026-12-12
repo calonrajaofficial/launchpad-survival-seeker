@@ -23,6 +23,19 @@ class SnapshotParsingTest {
     }
 
     @Test
+    fun poolsJsonWithNullEnrichmentParses() {
+        // Real registry: gtScore/mintAuthority/freezeAuthority are explicit
+        // JSON null for 882/892 rows (not enriched yet). Non-nullable fields
+        // would throw and the whole board would fail to load.
+        val sample = """[{"mint":"abc","symbol":"X","name":"X Token","launchpad":"pump.fun","status":"alive","cohortDate":"2026-12-08","firstPoolCreatedAt":"2026-12-08T03:00:55Z","gtScore":null,"mintAuthority":null,"freezeAuthority":null}]"""
+        val pools: List<TokenRegistryEntry> =
+            SnapshotSource.json.decodeFromString(sample)
+        assertEquals(1, pools.size)
+        assertEquals(null, pools[0].gtScore)
+        assertEquals(null, pools[0].mintAuthority)
+    }
+
+    @Test
     fun snapshotRowParsesAndVerdictMatchesAliveFlag() {
         val sample = """[{"date":"2026-12-08","poolAddress":"3uSnqvvvshJAiqKyskjfGnnbJvFgkN2XQsAeKLXejHJZ","mint":"2aVVpVPxrDbVBBdeLp2uhxRzdwtCgfQcnvwkSKQZpump","ageHours":0.02,"reserveInUsd":176.81,"volumeUsdH24":874.71,"txH24":125,"priceUsd":0.000000192,"alive":false}]"""
         val rows: List<SnapshotRow> =

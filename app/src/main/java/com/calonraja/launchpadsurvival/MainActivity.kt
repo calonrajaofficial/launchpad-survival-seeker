@@ -47,6 +47,7 @@ class MainActivity : ComponentActivity() {
             LaunchpadSurvivalTheme {
                 val viewModel: MainViewModel = viewModel()
                 val state by viewModel.uiState.collectAsStateWithLifecycle()
+                val boardState by viewModel.boardState.collectAsStateWithLifecycle()
                 val navController = rememberNavController()
 
                 Scaffold(
@@ -82,15 +83,26 @@ class MainActivity : ComponentActivity() {
                         modifier = Modifier.padding(innerPadding),
                     ) {
                         composable(Destination.BOARD.route) {
-                            SurvivalBoardScreen()
+                            SurvivalBoardScreen(
+                                state = boardState,
+                                onTokenClick = { mint ->
+                                    viewModel.selectToken(mint)
+                                    navController.navigate(Destination.DETAIL.route) {
+                                        launchSingleTop = true
+                                    }
+                                },
+                                onRetry = { viewModel.loadBoard() },
+                            )
                         }
                         composable(Destination.DETAIL.route) {
-                            // Mint comes from the board tap (Hari 2 wiring);
-                            // scaffold opens the detail with an empty mint.
-                            TokenDetailScreen(mint = "")
+                            TokenDetailScreen(
+                                state = boardState,
+                                onToggleWatch = { viewModel.toggleWatch(it) },
+                            )
                         }
                         composable(Destination.WATCHLIST.route) {
                             WatchlistScreen(
+                                state = boardState,
                                 walletAddress = state.address,
                                 isLoading = state.isLoading,
                                 message = state.message,
@@ -102,6 +114,12 @@ class MainActivity : ComponentActivity() {
                                     )
                                 },
                                 onDisconnect = { viewModel.disconnect() },
+                                onTokenClick = { mint ->
+                                    viewModel.selectToken(mint)
+                                    navController.navigate(Destination.DETAIL.route) {
+                                        launchSingleTop = true
+                                    }
+                                },
                             )
                         }
                     }
