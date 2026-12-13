@@ -87,8 +87,16 @@ the build output, or the APK.
 
 ## Screenshots
 
-_TODO (12 Dec): 2–4 screenshots/GIFs from the user's phone go in
-`docs/screenshots/`._
+Rendered screens from live data (honest label: rendered, not a physical-phone
+capture; emulator evidence runs in CI — see Actions):
+
+![Survival Board](docs/screenshots/01-board-render.png)
+![Token Detail](docs/screenshots/02-detail-render.png)
+![Watchlist](docs/screenshots/03-watchlist-render.png)
+![Data proof](docs/screenshots/04-data-proof.png)
+
+Demo video (108 s, rendered screens, labelled):
+[docs/demo-seeker.mp4](docs/demo-seeker.mp4)
 
 ## What was built during the hackathon (1–15 Dec)
 
