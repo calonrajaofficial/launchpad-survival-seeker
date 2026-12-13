@@ -19,13 +19,14 @@ menerima wrapped web app").
 2. **Token Detail** — price, liquidity (reserve), 24h volume, 24h
    transactions, age and the survival verdict.
 3. **Watchlist** — tokens saved **on this device** (DataStore), with
-   Sign-In With Solana (SIWS) via Seeker Connect + a real onchain action
-   (sign message; devnet memo transaction as a demo — **devnet, not mainnet**,
-   so no SOL is spent).
+   Sign-In With Solana (SIWS) via Seeker Connect (sign message, devnet
+   chain config — no SOL is spent).
 
 Mobile-native differentiators (why this is not a skinned dashboard): SIWS +
-on-device watchlist + local notification when a watched token changes
-survival status.
+on-device watchlist + on-device join of registry/aggregates/snapshot by mint.
+Honest limits: no local notifications and no memo transaction are claimed —
+neither is wired in the current build; on-device run awaits physical-phone
+smoke test (see Project status).
 
 ## How CoinGecko API is used
 
@@ -34,7 +35,7 @@ key**. It reads the static JSON snapshots published by the sibling Long Tail
 dashboard pipeline (repo `calonrajaofficial/superteam-long-tail`, collector
 runs 2×/day, commits fresh snapshots to `data/`):
 
-- `data/pools.json` — registry, 892 tokens (mint, symbol, launchpad, status)
+- `data/pools.json` — registry, 6,030 tokens as of 2026-12-12 (mint, symbol, launchpad, status)
 - `data/aggregates.json` — cohort KPIs (alive 1d / 7d / 30d) + survivors
 - `data/snapshots/YYYY-MM-DD.json` — per-pool rows: price, reserve, volume,
   transactions, alive
@@ -59,9 +60,10 @@ in the snapshot data, so the app never shows it**.
 - All data is Solana onchain data (`network = solana`): pools, tokens, DEXes,
   liquidity, volume and transactions. A token is tracked by its mint address.
 - **Seeker Connect** (SDK v0.2.0, `com.solanamobile:seeker-connect`): one-tap
-  wallet connect on Seeker devices, Sign-In With Solana (SIWS), sign message,
-  and a devnet memo transaction as the onchain demo. On non-Seeker phones the
-  app falls back to generic Mobile Wallet Adapter (Phantom/Solflare mobile).
+  wallet connect on Seeker devices, Sign-In With Solana (SIWS), sign message
+  (devnet chain config). On non-Seeker phones the app falls back to generic
+  Mobile Wallet Adapter (Phantom/Solflare mobile). Wallet flow is in code
+  and CI-built; hardware proof awaits the physical-phone smoke test.
 - Watchlist is stored on-device and linked to the signed-in wallet.
 
 ## Setup
@@ -90,8 +92,9 @@ This repo is new (created 9 Dec 2026): the entire Kotlin codebase was written
 during the hackathon. The **data pipeline is shared** with the sibling
 dashboard submission (Analytics track, separate repo, also built 1–15 Dec):
 the pipeline's JSON snapshots are reused read-only; no dashboard code is
-copied into this repo. The mobile app — 3 screens, Seeker Connect, watchlist,
-notifications — is fully new and mobile-native.
+copied into this repo. The mobile app — 3 screens wired to the snapshot
+data layer (commit 886fdde), Seeker Connect, watchlist — is fully new and
+mobile-native.
 
 ## Attribution
 
@@ -105,5 +108,7 @@ Survival scores and labels are our computation, not CoinGecko fields.
 - 9 Dec (Day 0): scaffold from the official `kotlin-compose-minimal`
   template + CI APK build. Kill-switch 10 Dec: CI APK build + public JSON
   snapshot must both work, or the Seeker track stops.
+- 12 Dec: Board/Detail/Watchlist wired to snapshot data (886fdde); release
+  APK CI green (run 48991377689). Physical-phone smoke test still pending.
 - 15 Dec noon WIB: submit via Superteam Earn (Seeker listing) — repo link +
   APK link (GitHub release) + demo video ≤ 3 min.
