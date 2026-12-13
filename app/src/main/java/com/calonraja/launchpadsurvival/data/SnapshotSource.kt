@@ -18,8 +18,12 @@ import java.util.concurrent.TimeUnit
  * - data/aggregates.json — cohort KPIs (alive 1d / 7d / 30d) + 5 survivors
  * - data/snapshots/YYYY-MM-DD.json — per-pool rows: price, reserve, volume, tx, alive
  *
- * Fallback: if the network fetch fails, the app shows the last cached copy
- * (and, later, a bundled asset copy with its date stamped in the UI/README).
+ * Degradation (honest): there is NO cache and NO bundled copy yet. If the
+ * network fetch fails (offline, HTTP error), the Board shows the error and
+ * a Retry button — it never shows stale numbers as if they were fresh.
+ * Missing fields decode as empty/0/null and render as — / unknown, never
+ * imputed. Snapshot date + aggregates generatedAt are shown so the age of
+ * the data is always visible.
  */
 object SnapshotSource {
     private const val BASE =

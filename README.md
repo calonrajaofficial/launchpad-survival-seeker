@@ -53,7 +53,11 @@ definitions: dashboard `docs/METHODOLOGY.md`.
 
 Data limits, stated honestly: snapshots are one file per day; the 7d/30d
 figures are cohort rates, not per-token 7d/30d status; **holder count is not
-in the snapshot data, so the app never shows it**.
+in the snapshot data, so the app never shows it**. Degradation: the app has
+no cache/bundled copy yet — offline or HTTP failure shows an error + Retry,
+never stale numbers presented as fresh. Missing fields render as —/unknown,
+never imputed. Offline sample: `app/src/test/.../SnapshotParsingTest.kt`
+parses a committed sample aggregates payload with no network.
 
 ## How Solana is used
 
